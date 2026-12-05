@@ -1,0 +1,32 @@
+name: build-setup
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis p7zip-full
+          python -m pip install ziglang
+      - name: Build setup
+        run: python installer/build_setup.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: koseki_setup
+          path: dist/koseki_setup.exe
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/koseki_setup.exe
+          generate_release_notes: true
