@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+build/
+dist/
+measure_plugin/measure.auf
+measure_plugin/measure.aux2
+measure_plugin/measure.lib
+measure_plugin/measure.pdb
