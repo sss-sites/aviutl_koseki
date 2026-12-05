@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aviutl戸籍謄本</title>
+<link rel="icon" id="favicon">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #242424;
+  --bg-deep: #1c1c1c;
+  --surface: #2e2e2e;
+  --surface-2: #353535;
+  --surface-3: #3d3d3d;
+  --header: #2a2a2a;
+  --titlebar: #3a3a3a;
+  --text: #e8e8e8;
+  --muted: #b8b8b8;
+  --faint: #8a8a8a;
+  --border: #555555;
+  --border-dark: #181818;
+  --border-strong: #6a6a6a;
+  --accent: #6a6ac8;
+  --accent-hover: #7a7ad8;
+  --accent-soft: #3d3d68;
+  --primary: #304080;
+  --primary-hover: #3a4f9c;
+  --ink: #4a4a4a;
+  --ink-text: #ffffff;
+  --success: #7fc98a;
+  --success-soft: #2d4632;
+  --warning: #e8c46a;
+  --warning-soft: #4d4020;
+  --danger: #ff8a8a;
+  --danger-soft: #552b2b;
+  --thumb-bg: #1e1e1e;
+  --footer: #304080;
+  --focus: #8a8aff;
+}
+body[data-theme="light"] {
+  color-scheme: light;
+  --bg: #d8d8d8;
+  --bg-deep: #c8c8c8;
+  --surface: #f2f2f2;
+  --surface-2: #e8e8e8;
+  --surface-3: #dddddd;
+  --header: #ececec;
+  --titlebar: #dcdcdc;
+  --text: #1e1e1e;
+  --muted: #555555;
+  --faint: #777777;
+  --border: #a8a8a8;
+  --border-dark: #888888;
+  --border-strong: #909090;
+  --accent: #5555b8;
+  --accent-hover: #6666c8;
+  --accent-soft: #d5d5f2;
+  --primary: #304080;
+  --primary-hover: #3a4f9c;
+  --ink: #e2e2e2;
+  --ink-text: #1e1e1e;
+  --success: #24704b;
+  --success-soft: #d8eadc;
+  --warning: #8a5a00;
+  --warning-soft: #f2e2b8;
+  --danger: #b4232a;
+  --danger-soft: #f2d5d5;
+  --thumb-bg: #cccccc;
+  --footer: #304080;
+  --focus: #5555b8;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 76px; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  padding-bottom: 26px;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .45; }
+:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
+::selection { background: var(--accent); color: #fff; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #555; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: #6a6a6a; }
+.app-header {
+  position: sticky; top: 0; z-index: 40;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: 10px;
+  min-height: 38px; padding: 4px 8px;
+  background: var(--header);
+  border-bottom: 1px solid var(--border-dark);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+.brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.brand img { width: 24px; height: 24px; object-fit: cover; border: 1px solid var(--border); }
+.brand h1 { margin: 0; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.brand p { display: none; }
+.project-strip { min-width: 0; display: flex; }
+.project-pill {
+  width: 100%; min-width: 0;
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 8px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--muted);
+}
+.project-pill strong { color: var(--text); font-weight: 600; white-space: nowrap; }
+.project-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.header-actions { display: flex; gap: 6px; align-items: center; }
+.btn {
+  min-height: 28px; padding: 4px 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--border-strong); border-radius: 2px;
+  background: linear-gradient(180deg, var(--surface-3), var(--surface-2));
+  color: var(--text); font-weight: 500;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .08);
+}
+.btn svg { width: 15px; height: 15px; flex: none; }
+@media (hover: hover) {
+  .btn:hover:not(:disabled) { background: linear-gradient(180deg, #4c4c4c, #404040); }
+  body[data-theme="light"] .btn:hover:not(:disabled) { background: #f4f4f4; }
+  .asset-card:hover { border-color: var(--border-strong); background: var(--surface-2); }
+}
+.btn:active:not(:disabled) { background: var(--surface-2); }
+.btn-primary { background: linear-gradient(180deg, var(--primary-hover), var(--primary)); border-color: #5a74c8; color: #fff; }
+.btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #465fb0, #364a90); }
+.btn-ink { background: linear-gradient(180deg, #555, #444); border-color: #777; color: #fff; }
+body[data-theme="light"] .btn-ink { background: linear-gradient(180deg, #f4f4f4, #e2e2e2); color: var(--text); }
+.btn-ghost { background: transparent; border-color: transparent; box-shadow: none; }
+.btn-small { min-height: 24px; padding: 2px 9px; font-size: 12px; }
+.tabbar {
+  position: sticky; top: 38px; z-index: 35;
+  display: flex; align-items: stretch; gap: 0;
+  padding: 0 6px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-dark);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+.tabs { display: flex; gap: 2px; }
+.tab {
+  border: 1px solid transparent; border-bottom: 0;
+  padding: 6px 14px 5px;
+  background: transparent; color: var(--muted); font-weight: 500;
+}
+.tab:hover { color: var(--text); background: var(--surface-2); }
+.tab[aria-selected="true"] {
+  background: var(--surface); color: var(--text);
+  border-color: var(--border); box-shadow: inset 0 2px 0 var(--accent);
+}
+.tab-checker { margin-left: auto; }
+main { width: 100%; margin: 0 auto; padding: 6px; }
+.view { display: none; }
+.view.active { display: block; }
+.summary {
+  display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr));
+  gap: 0; margin-bottom: 6px;
+  border: 1px solid var(--border); background: var(--surface);
+}
+.stat { padding: 7px 10px; border-right: 1px solid var(--border); min-width: 0; }
+.stat:last-child { border-right: 0; }
+.stat-label { color: var(--muted); font-size: 11px; }
+.stat-value { font-size: 18px; line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat.accent .stat-value { color: #a8a8ff; }
+.stat.warning .stat-value { color: var(--warning); }
+.stat.danger .stat-value { color: var(--danger); }
+.stat-note { color: var(--faint); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin: 0 0 6px; padding: 6px 8px;
+  border: 1px solid var(--border); background: var(--surface);
+}
+.toolbar .spacer { flex: 1; }
+.selection-note { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.folder-section { margin: 0 0 6px; border: 1px solid var(--border); background: var(--surface); }
+.folder-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 8px; min-width: 0;
+  background: var(--titlebar); border-bottom: 1px solid var(--border-dark);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+.folder-icon { width: 20px; height: 20px; flex: none; display: grid; place-items: center; color: var(--muted); }
+.folder-icon svg { width: 16px; height: 16px; }
+.folder-title { min-width: 0; flex: 1; display: flex; align-items: baseline; gap: 10px; }
+.folder-title h2 {
+  margin: 0; font-size: 12.5px; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: Consolas, "Yu Gothic UI", monospace;
+}
+.folder-title p { margin: 0; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 7px; border: 1px solid var(--border);
+  font-size: 11px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+}
+.badge-warning { background: var(--warning-soft); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 45%, transparent); }
+.badge-danger { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.badge-success { background: var(--success-soft); color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, transparent); }
+.badge-neutral { background: var(--surface-3); color: var(--muted); }
+.asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 6px; padding: 6px; }
+.asset-card {
+  position: relative; overflow: hidden; text-align: left;
+  border: 1px solid var(--border); border-radius: 0;
+  background: var(--surface-2); color: var(--text); padding: 0;
+}
+.asset-card.selected { border-color: var(--accent); outline: 1px solid var(--accent); background: var(--accent-soft); }
+.thumb {
+  aspect-ratio: 16 / 9; position: relative; overflow: hidden;
+  display: grid; place-items: center;
+  background:
+    linear-gradient(45deg, #2c2c2c 25%, transparent 25%),
+    linear-gradient(-45deg, #2c2c2c 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #2c2c2c 75%),
+    linear-gradient(-45deg, transparent 75%, #2c2c2c 75%),
+    #222;
+  background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  border-bottom: 1px solid var(--border-dark);
+}
+body[data-theme="light"] .thumb { background-color: #d8d8d8; }
+.thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.thumb-placeholder { color: var(--faint); text-align: center; padding: 12px; font-size: 12px; }
+.thumb-placeholder svg { width: 34px; height: 34px; margin-bottom: 4px; }
+.kind-badge {
+  position: absolute; left: 0; bottom: 0;
+  padding: 1px 7px;
+  background: rgb(0 0 0 / .72); color: #fff; font-size: 10.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.check {
+  position: absolute; top: 5px; right: 5px; z-index: 2;
+  width: 19px; height: 19px; display: grid; place-items: center;
+  border: 1px solid #888; border-radius: 2px;
+  background: rgb(40 40 40 / .88); color: transparent;
+}
+.check svg { width: 13px; height: 13px; }
+.asset-card.selected .check { background: var(--accent); border-color: #a8a8ff; color: #fff; }
+.asset-body { padding: 6px 8px 7px; }
+.asset-name {
+  font-size: 12.5px; font-weight: 600; line-height: 1.4; min-height: 2.8em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.asset-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; align-items: center; }
+.asset-meta .meta { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.empty {
+  padding: 42px 20px; text-align: center;
+  border: 1px solid var(--border); background: var(--surface);
+}
+.empty img { width: 72px; height: 72px; object-fit: cover; border: 1px solid var(--border); }
+.empty h2 { margin: 14px 0 5px; font-size: 16px; font-weight: 600; }
+.empty p { margin: 0 auto 16px; max-width: 560px; color: var(--muted); }
+.panel { border: 1px solid var(--border); background: var(--surface); padding: 12px; }
+.panel h2 { margin: -12px -12px 10px; padding: 6px 10px; font-size: 13px; font-weight: 600; background: var(--titlebar); border-bottom: 1px solid var(--border-dark); box-shadow: inset 0 -1px 0 var(--border); }
+.panel .lead { margin: 0 0 14px; color: var(--muted); }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.move-layout { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 6px; align-items: start; }
+.field { margin-bottom: 12px; }
+.field label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 12.5px; }
+.field .hint { margin-top: 5px; color: var(--muted); font-size: 11.5px; }
+.input-row { display: flex; gap: 6px; }
+.input-row input { flex: 1; min-width: 0; }
+input[type="text"] {
+  width: 100%; min-height: 28px; padding: 4px 8px;
+  border: 1px solid var(--border); border-radius: 2px;
+  background: var(--bg); color: var(--text);
+}
+input[type="text"]:focus { border-color: var(--focus); outline: 1px solid var(--focus); }
+.switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 9px 10px; border: 1px solid var(--border);
+  background: var(--surface-2); margin: 14px 0 2px;
+}
+.switch-row strong { display: block; font-weight: 600; }
+.switch-row span { color: var(--muted); font-size: 11.5px; }
+.switch { position: relative; width: 42px; height: 22px; flex: none; }
+.switch input { opacity: 0; width: 100%; height: 100%; position: absolute; margin: 0; cursor: pointer; }
+.switch i { position: absolute; inset: 0; border: 1px solid var(--border-strong); background: var(--bg); pointer-events: none; }
+.switch i::after { content: ""; position: absolute; width: 18px; height: 16px; left: 2px; top: 2px; background: #888; }
+.switch input:checked + i { background: var(--primary); }
+.switch input:checked + i::after { transform: translateX(18px); background: #fff; }
+.switch input:focus-visible + i { outline: 1px solid var(--focus); outline-offset: 1px; }
+.action-stack { display: grid; gap: 6px; }
+.action-stack .btn { width: 100%; min-height: 32px; }
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+.structure-tree { max-height: 640px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--border); background: var(--bg); }
+.structure-row {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+  gap: 12px; padding: 6px 9px; border-bottom: 1px solid #3a3a3a;
+  align-items: center;
+}
+body[data-theme="light"] .structure-row { border-bottom-color: #c8c8c8; }
+.structure-row:nth-child(even) { background: var(--surface-2); }
+.structure-row:last-child { border-bottom: 0; }
+.structure-row.head { position: sticky; top: 0; z-index: 1; background: var(--titlebar); font-weight: 600; border-bottom: 1px solid var(--border); }
+.path { font-family: Consolas, "Yu Gothic UI", monospace; font-size: 12px; overflow-wrap: anywhere; }
+.path.muted { color: var(--muted); }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 4px 10px; border: 1px solid var(--border); background: var(--surface-2); font-weight: 500; }
+.count-pill { float: right; margin-top: -7px; }
+.checker-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+.progress { height: 14px; border: 1px solid var(--border); background: var(--bg); overflow: hidden; margin: 14px 0 7px; }
+.progress-bar { height: 100%; width: 0; background: linear-gradient(180deg, #b84848, #903838); transition: width .25s ease; }
+.result-list { display: grid; gap: 6px; margin-top: 12px; }
+.result-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px;
+  padding: 10px 12px; border: 1px solid var(--border); background: var(--surface-2);
+}
+.result-card h3 { margin: 0 0 3px; font-size: 13.5px; overflow-wrap: anywhere; }
+.result-card ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
+.result-card li { overflow-wrap: anywhere; }
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 80; display: none;
+  align-items: center; justify-content: center; padding: 18px;
+  background: rgb(0 0 0 / .66);
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  width: min(620px, 100%); max-height: min(88dvh, 900px); overflow: auto;
+  overscroll-behavior: contain; border: 1px solid var(--border-strong);
+  background: var(--surface); box-shadow: 0 8px 32px rgb(0 0 0 / .55);
+  padding: 14px;
+}
+.modal.wide { width: min(860px, 100%); }
+.modal-head {
+  display: flex; align-items: start; gap: 14px;
+  margin: -14px -14px 14px; padding: 7px 10px;
+  background: var(--titlebar); border-bottom: 1px solid var(--border-dark);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+.modal-head h2 { margin: 0; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.modal-head p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.modal-head .btn { margin-left: auto; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 16px; }
+.preview-image {
+  min-height: 240px; max-height: 52dvh; display: grid; place-items: center;
+  border: 1px solid var(--border); overflow: hidden;
+  background: #111; margin-bottom: 14px;
+}
+.preview-image img { max-width: 100%; max-height: 52dvh; object-fit: contain; display: block; }
+.detail-grid { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 14px; }
+.detail-grid dt { color: var(--muted); font-weight: 600; }
+.detail-grid dd { margin: 0; overflow-wrap: anywhere; }
+.result-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.segmented { display: flex; gap: 2px; border: 1px solid var(--border); background: var(--bg); padding: 2px; }
+.segmented button { flex: 1; border: 1px solid transparent; padding: 5px; background: transparent; color: var(--muted); font-weight: 600; }
+.segmented button.active { background: var(--surface-3); color: var(--text); border-color: var(--border); }
+.context-menu {
+  position: fixed; z-index: 90; display: none; min-width: 200px;
+  padding: 3px; border: 1px solid var(--border-strong);
+  background: var(--surface-2); box-shadow: 0 6px 24px rgb(0 0 0 / .5);
+}
+.context-menu.open { display: block; }
+.context-menu button {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border: 0; background: transparent;
+  color: var(--text); text-align: left;
+}
+.context-menu button:hover { background: var(--accent); color: #fff; }
+.busy {
+  position: fixed; inset: 0; z-index: 100; display: none;
+  place-items: center; background: rgb(0 0 0 / .66); color: #fff;
+}
+.busy.open { display: grid; }
+.busy-card { text-align: center; padding: 22px 34px; border: 1px solid var(--border-strong); background: var(--surface); }
+.spinner {
+  width: 42px; height: 42px; margin: 0 auto 12px; border-radius: 50%;
+  border: 4px solid #555; border-top-color: #d8d8d8;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.toast {
+  position: fixed; left: 50%; bottom: 36px; z-index: 110;
+  transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
+  max-width: min(720px, calc(100% - 32px)); padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-3); color: var(--text);
+  box-shadow: 0 6px 24px rgb(0 0 0 / .5); transition: .18s ease; white-space: pre-wrap;
+}
+.toast.open { transform: translate(-50%, 0); opacity: 1; }
+.status-footer {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+  height: 26px; display: flex; align-items: center; gap: 14px;
+  padding: 0 10px; background: var(--footer); color: #fff;
+  font-size: 12px; font-variant-numeric: tabular-nums;
+  border-top: 1px solid #1c2c58; overflow: hidden; white-space: nowrap;
+}
+.status-footer .spacer { flex: 1; }
+.status-footer span { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1050px) {
+  .summary { grid-template-columns: repeat(3, minmax(120px, 1fr)); }
+  .stat { border-bottom: 1px solid var(--border); }
+  .move-layout, .two-col { grid-template-columns: 1fr; }
+  .checker-form { grid-template-columns: 1fr; }
+  .project-strip { display: none; }
+  .app-header { grid-template-columns: auto 1fr; }
+  .header-actions { justify-content: flex-end; }
+}
+@media (max-width: 680px) {
+  .brand h1 { font-size: 12.5px; }
+  .header-actions .btn span { display: none; }
+  .tabbar { padding: 0 2px; overflow-x: auto; }
+  .tab { padding: 6px 10px 5px; white-space: nowrap; }
+  main { padding: 4px; }
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .asset-grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+  .structure-row { grid-template-columns: 1fr; gap: 3px; }
+  .structure-row.head { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <img id="logo" alt="">
+    <div>
+      <h1>Aviutl戸籍謄本</h1>
+      <p>素材の所在と引っ越しを記録する</p>
+    </div>
+  </div>
+  <div class="project-strip">
+    <div class="project-pill" title="">
+      <strong id="projectName">プロジェクト未選択</strong>
+      <span id="projectPath">.aup / .aup2 を開くと素材を一覧表示する</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn" id="openAupBtn" type="button"></button>
+    <button class="btn btn-ghost" id="settingsBtn" type="button"></button>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="表示切替">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="files" type="button">依存（ファイル）</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="other" type="button">依存（その他）</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="move" type="button">引っ越し</button>
+  </div>
+  <div class="tabs tab-checker" role="tablist">
+    <button class="tab" role="tab" aria-selected="false" data-tab="checker" type="button">依存関係チェッカー</button>
+  </div>
+</nav>
+
+<main>
+  <section class="view active" id="view-files">
+    <div class="summary" id="summary"></div>
+    <div class="toolbar">
+      <button class="btn btn-small" id="selectAllBtn" type="button">全選択</button>
+      <button class="btn btn-small" id="selectNoneBtn" type="button">全解除</button>
+      <button class="btn btn-small" id="selectRiskyBtn" type="button">ダウンロード等の素材を選択</button>
+      <span class="spacer"></span>
+      <span class="selection-note" id="selectionNote">クリックで選択、右上の丸で複数選択、Shift+クリックで範囲選択</span>
+    </div>
+    <div id="assetGroups"></div>
+  </section>
+
+  <section class="view" id="view-other">
+    <div class="two-col">
+      <section class="panel">
+        <span class="badge badge-neutral count-pill" id="fontCount">0件</span>
+        <h2>フォント</h2>
+        <p class="lead">テキストオブジェクトとインライン指定から集めたフォント名。</p>
+        <div class="chip-list" id="fontList"></div>
+      </section>
+      <section class="panel">
+        <span class="badge badge-neutral count-pill" id="scriptCount">0件</span>
+        <h2>スクリプト</h2>
+        <p class="lead">アニメーション効果、カスタムオブジェクト、カメラ効果など。</p>
+        <div class="chip-list" id="scriptList"></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="view" id="view-move">
+    <div class="move-layout">
+      <section class="panel">
+        <h2>引っ越し</h2>
+        <p class="lead">素材を移すと、編集ファイル内の参照パスも一緒に書き換える。他の編集ファイルから参照されている場合も追従する。</p>
+
+        <div class="field">
+          <label for="destInput">選択した素材の移動先</label>
+          <div class="input-row">
+            <input type="text" id="destInput" autocomplete="off" spellcheck="false">
+            <button class="btn" data-pick-for="destInput" type="button">参照</button>
+          </div>
+        </div>
+        <div class="action-stack">
+          <button class="btn btn-ink" id="moveSelectedBtn" type="button">選択した素材を移動</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label for="dedicatedInput">プロジェクト専用フォルダ</label>
+          <div class="input-row">
+            <input type="text" id="dedicatedInput" autocomplete="off" spellcheck="false">
+            <button class="btn" data-pick-for="dedicatedInput" type="button">参照</button>
+          </div>
+          <p class="hint">ユーザーフォルダより下の構成を保って、全素材と編集ファイルを移す。参照パス書き換え用 bat も置く。</p>
+        </div>
+        <div class="action-stack">
+          <button class="btn btn-primary" id="projectMoveBtn" type="button">全素材＋編集ファイルを専用フォルダへ移動</button>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <strong>コピーにする</strong>
+            <span>元のファイルを残す。他の編集ファイルは書き換えない。</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="copyOnlyInput">
+            <i></i>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>引っ越し後の構成</h2>
+        <p class="lead">専用フォルダへ移した後の置き場所と、元の場所を確認できる。</p>
+        <div class="structure-tree" id="structureTree"></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="view" id="view-checker">
+    <section class="panel">
+      <h2>依存関係チェッカー</h2>
+      <p class="lead">指定フォルダ内のファイルを参照しているプロジェクトを探す。ダウンロードフォルダに素材が残っていないか確認する用途。</p>
+      <div class="checker-form">
+        <div class="field">
+          <label for="scanTargetInput">対象フォルダ</label>
+          <div class="input-row">
+            <input type="text" id="scanTargetInput" autocomplete="off" spellcheck="false">
+            <button class="btn" data-pick-for="scanTargetInput" type="button">参照</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="scanSearchInput">プロジェクト検索フォルダ</label>
+          <div class="input-row">
+            <input type="text" id="scanSearchInput" autocomplete="off" spellcheck="false">
+            <button class="btn" data-pick-for="scanSearchInput" type="button">参照</button>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="scanBtn" type="button">チェック開始</button>
+      </div>
+      <div id="scanStatus"></div>
+      <div class="result-list" id="scanResults"></div>
+    </section>
+  </section>
+</main>
+
+<footer class="status-footer">
+  <span id="footerProject">プロジェクト未選択</span>
+  <span id="footerEditTime"></span>
+  <span class="spacer"></span>
+  <span id="footerSelection"></span>
+  <span>© SevenStarSide</span>
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+</div>
+<div class="context-menu" id="contextMenu"></div>
+<div class="busy" id="busy"><div class="busy-card"><div class="spinner"></div><div id="busyLabel">読み込み中…</div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const token = new URLSearchParams(location.search).get("token") || "";
+let state = null;
+let selected = new Set();
+let selectionAnchor = null;
+let activeTab = "files";
+let settingsTheme = false;
+let scanPollTimer = null;
+
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+
+const icons = {
+  open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>',
+  folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
+  video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>',
+  audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>'
+};
+$("#openAupBtn").innerHTML = `${icons.open}<span>.aup/.aup2 を開く</span>`;
+$("#settingsBtn").innerHTML = `${icons.settings}<span>設定</span>`;
+$("#logo").src = `/logo.png?token=${encodeURIComponent(token)}`;
+$("#favicon").href = `/logo.png?token=${encodeURIComponent(token)}`;
+
+async function api(path, payload = null) {
+  const options = {headers: {"X-Koseki-Token": token}};
+  if (payload !== null) {
+    options.method = "POST";
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(payload);
+  }
+  const response = await fetch(path, options);
+  const data = await response.json().catch(() => ({ok: false, error: "応答を読めなかった。"}));
+  if (!response.ok || !data.ok) throw new Error(data.error || "処理に失敗した。");
+  return data;
+}
+
+function setBusy(label = "") {
+  $("#busyLabel").textContent = label || "処理中…";
+  $("#busy").classList.toggle("open", Boolean(label));
+}
+
+async function runAction(label, path, payload, showResult = true) {
+  setBusy(label);
+  try {
+    const data = await api(path, payload);
+    if (data.state) applyState(data.state);
+    if (showResult && data.message) showResultModal(data.message);
+    return data;
+  } catch (error) {
+    showResultModal(error.message, "エラー");
+    throw error;
+  } finally {
+    setBusy("");
+  }
+}
+
+function toast(message) {
+  const el = $("#toast");
+  el.textContent = message;
+  el.classList.add("open");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove("open"), 3200);
+}
+
+function openModal(html, wide = false) {
+  const modal = $("#modal");
+  modal.className = `modal${wide ? " wide" : ""}`;
+  modal.innerHTML = html;
+  $("#modalBackdrop").classList.add("open");
+  const focusable = modal.querySelector("input, button");
+  if (focusable) setTimeout(() => focusable.focus(), 30);
+}
+function closeModal() {
+  $("#modalBackdrop").classList.remove("open");
+  $("#modal").innerHTML = "";
+}
+$("#modalBackdrop").addEventListener("click", (event) => {
+  if (event.target.id === "modalBackdrop") closeModal();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeModal();
+    hideContextMenu();
+  }
+});
+
+function showResultModal(message, title = "結果") {
+  openModal(`
+    <div class="modal-head"><div><h2>${escapeHtml(title)}</h2></div>
+      <button class="btn btn-ghost" data-close type="button">閉じる</button></div>
+    <p class="result-text">${escapeHtml(message)}</p>
+    <div class="modal-actions"><button class="btn btn-primary" data-close type="button">OK</button></div>`);
+  $$("[data-close]").forEach((button) => button.onclick = closeModal);
+}
+
+function confirmModal(title, body, actionLabel) {
+  return new Promise((resolve) => {
+    openModal(`
+      <div class="modal-head"><div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p></div></div>
+      <div class="modal-actions">
+        <button class="btn" id="confirmCancel" type="button">キャンセル</button>
+        <button class="btn btn-primary" id="confirmOk" type="button">${escapeHtml(actionLabel)}</button>
+      </div>`);
+    $("#confirmCancel").onclick = () => { closeModal(); resolve(false); };
+    $("#confirmOk").onclick = () => { closeModal(); resolve(true); };
+  });
+}
+
+function setInputValue(id, value) {
+  const input = $(id);
+  if (document.activeElement !== input) input.value = value || "";
+}
+
+function applyState(nextState) {
+  state = nextState;
+  document.body.dataset.theme = state.config.dark ? "dark" : "light";
+  settingsTheme = Boolean(state.config.dark);
+  selected = new Set([...selected].filter((id) => state.assets[id]));
+  if (selectionAnchor !== null && !state.assets[selectionAnchor]) selectionAnchor = null;
+  $("#projectName").textContent = state.aupName || "プロジェクト未選択";
+  $("#projectPath").textContent = state.aupPath || ".aup / .aup2 を開くと素材を一覧表示する";
+  $(".project-pill").title = state.aupPath || "";
+  $("#footerProject").textContent = state.aupPath || "プロジェクト未選択";
+  $("#footerEditTime").textContent = state.editTime || "";
+  setInputValue("#destInput", state.dest);
+  setInputValue("#dedicatedInput", state.dedicated);
+  setInputValue("#scanTargetInput", state.config.scanTarget);
+  setInputValue("#scanSearchInput", state.config.scanSearch);
+  renderSummary();
+  renderAssets();
+  renderOther();
+  renderStructure();
+  renderScan();
+  updateSelectionNote();
+}
+
+function renderSummary() {
+  const assets = state.assets;
+  const missing = assets.filter((asset) => !asset.exists).length;
+  const risky = assets.filter((asset) => asset.risky).length;
+  const totalSize = assets.reduce((sum, asset) => sum + asset.size, 0);
+  const folders = new Set(assets.map((asset) => asset.folder)).size;
+  const sizeLabel = totalSize >= 1024 ** 3 ? `${(totalSize / 1024 ** 3).toFixed(1)}GB`
+    : totalSize >= 1024 ** 2 ? `${(totalSize / 1024 ** 2).toFixed(1)}MB`
+    : totalSize >= 1024 ? `${(totalSize / 1024).toFixed(1)}KB` : `${totalSize}B`;
+  const editNote = state.editTime ? state.editTime.replace(/^編集時間:\s*/, "") : "プロジェクト未選択";
+  $("#summary").innerHTML = `
+    <div class="stat accent"><div class="stat-label">素材</div><div class="stat-value">${assets.length}</div><div class="stat-note">${folders}フォルダ / ${sizeLabel}</div></div>
+    <div class="stat ${risky ? "warning" : ""}"><div class="stat-label">消えやすい場所</div><div class="stat-value">${risky}</div><div class="stat-note">ダウンロード / Temp など</div></div>
+    <div class="stat ${missing ? "danger" : ""}"><div class="stat-label">見つからない</div><div class="stat-value">${missing}</div><div class="stat-note">参照先にファイルがない</div></div>
+    <div class="stat"><div class="stat-label">選択中</div><div class="stat-value" id="selectedCount">${selected.size}</div><div class="stat-note">右上の丸で複数選択</div></div>
+    <div class="stat"><div class="stat-label">編集時間</div><div class="stat-value" style="font-size:19px;padding-top:5px">${escapeHtml(editNote.split("（")[0])}</div><div class="stat-note" title="${escapeHtml(state.editTime)}">${escapeHtml(editNote.includes("（") ? editNote.slice(editNote.indexOf("（")) : "measureで記録")}</div></div>`;
+}
+
+function groupAssets() {
+  const groups = new Map();
+  for (const asset of state.assets) {
+    if (!groups.has(asset.folder)) groups.set(asset.folder, []);
+    groups.get(asset.folder).push(asset);
+  }
+  return [...groups.entries()];
+}
+
+function kindLabel(kind) {
+  return {image: "画像", video: "動画", audio: "音声", other: "その他"}[kind] || kind;
+}
+
+function renderAssets() {
+  const container = $("#assetGroups");
+  if (!state.aupPath) {
+    container.innerHTML = `
+      <div class="empty">
+        <img src="/logo.png?token=${encodeURIComponent(token)}" alt="">
+        <h2>プロジェクトの戸籍を開く</h2>
+        <p>.aup / .aup2 を開くと、参照している素材をフォルダ別に並べる。ダウンロードフォルダなど、消えやすい場所にある素材も見つけられる。</p>
+        <button class="btn btn-primary" id="emptyOpenBtn" type="button">${icons.open}<span>.aup/.aup2 を開く</span></button>
+      </div>`;
+    $("#emptyOpenBtn").onclick = openAup;
+    return;
+  }
+  if (!state.assets.length) {
+    container.innerHTML = `<div class="empty"><h2>素材が見つからなかった</h2><p>このプロジェクトからは、ファイル参照を検出できなかった。</p></div>`;
+    return;
+  }
+  container.innerHTML = groupAssets().map(([folder, assets]) => `
+    <section class="folder-section">
+      <div class="folder-head">
+        <div class="folder-icon">${icons.folder}</div>
+        <div class="folder-title">
+          <h2 title="${escapeHtml(folder)}">${escapeHtml(folder)}</h2>
+          <p>${assets.length}件</p>
+        </div>
+        ${assets.some((asset) => asset.risky) ? '<span class="badge badge-warning">消えやすい場所</span>' : ""}
+        <button class="btn btn-small" data-select-folder="${escapeHtml(folder)}" type="button">このフォルダを全選択</button>
+      </div>
+      <div class="asset-grid">
+        ${assets.map((asset) => `
+          <article class="asset-card ${selected.has(asset.id) ? "selected" : ""}" data-asset-id="${asset.id}" tabindex="0" role="button" aria-pressed="${selected.has(asset.id)}" title="${escapeHtml(asset.resolved)}">
+            <div class="thumb">
+              ${(asset.kind === "image" || asset.kind === "video") && asset.exists
+                ? `<img loading="lazy" src="/thumb/${asset.id}?token=${encodeURIComponent(token)}" alt="" onerror="this.outerHTML='<div class=&quot;thumb-placeholder&quot;>${kindLabel(asset.kind)}</div>'">`
+                : `<div class="thumb-placeholder">${icons[asset.kind] || icons.file}<div>${asset.exists ? kindLabel(asset.kind) : "見つからない"}</div></div>`}
+              <span class="kind-badge">${escapeHtml(asset.ext.replace(".", "") || kindLabel(asset.kind))}</span>
+            </div>
+            <span class="check" data-check-id="${asset.id}" title="複数選択">${icons.check}</span>
+            <div class="asset-body">
+              <div class="asset-name">${escapeHtml(asset.name)}</div>
+              <div class="asset-meta">
+                <span class="meta">${escapeHtml(asset.sizeLabel)}</span>
+                <span class="meta">参照 ${asset.refs}回</span>
+                ${asset.risky ? '<span class="badge badge-warning">要避難</span>' : ""}
+                ${asset.exists ? "" : '<span class="badge badge-danger">見つからない</span>'}
+              </div>
+            </div>
+          </article>`).join("")}
+      </div>
+    </section>`).join("");
+
+  $$("[data-select-folder]").forEach((button) => {
+    button.onclick = () => {
+      const ids = state.assets.filter((asset) => asset.folder === button.dataset.selectFolder).map((asset) => asset.id);
+      const allSelected = ids.every((id) => selected.has(id));
+      ids.forEach((id) => allSelected ? selected.delete(id) : selected.add(id));
+      selectionAnchor = ids[0] ?? null;
+      renderAssets(); renderSummary(); updateSelectionNote();
+    };
+  });
+  $$(".asset-card").forEach((card) => {
+    const id = Number(card.dataset.assetId);
+    card.addEventListener("click", (event) => {
+      if (event.target.closest("[data-check-id]")) return;
+      selectAsset(id, event.shiftKey ? "range" : "single");
+    });
+    const check = card.querySelector("[data-check-id]");
+    if (check) {
+      check.addEventListener("click", (event) => {
+        event.stopPropagation();
+        selectAsset(id, event.shiftKey ? "range" : "toggle");
+      });
+    }
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        selectAsset(id, event.shiftKey ? "range" : "single");
+      }
+    });
+    card.addEventListener("dblclick", () => showPreview(id));
+    card.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+      if (!selected.has(id)) {
+        selected = new Set([id]);
+        selectionAnchor = id;
+        renderAssets(); renderSummary(); updateSelectionNote();
+      }
+      showContextMenu(event.clientX, event.clientY, id);
+    });
+  });
+}
+
+function renderedAssetIds() {
+  return groupAssets().flatMap(([, assets]) => assets.map((asset) => asset.id));
+}
+
+function selectAsset(id, mode) {
+  if (mode === "range" && selectionAnchor !== null && state.assets[selectionAnchor]) {
+    const order = renderedAssetIds();
+    const start = order.indexOf(selectionAnchor);
+    const end = order.indexOf(id);
+    if (start !== -1 && end !== -1) {
+      const [from, to] = start < end ? [start, end] : [end, start];
+      selected = new Set(order.slice(from, to + 1));
+    } else {
+      selected = new Set([id]);
+    }
+  } else if (mode === "toggle") {
+    selected.has(id) ? selected.delete(id) : selected.add(id);
+    selectionAnchor = id;
+  } else {
+    selected = new Set([id]);
+    selectionAnchor = id;
+  }
+  renderAssets(); renderSummary(); updateSelectionNote();
+}
+
+function updateSelectionNote() {
+  $("#selectionNote").textContent = selected.size
+    ? `${selected.size}件を選択中`
+    : "クリックで選択、右上の丸で複数選択、Shift+クリックで範囲選択";
+  const count = $("#selectedCount");
+  if (count) count.textContent = selected.size;
+  $("#footerSelection").textContent = selected.size ? `${selected.size}件選択中` : "";
+  $("#moveSelectedBtn").disabled = !selected.size || !state?.aupPath;
+  $("#projectMoveBtn").disabled = !state?.aupPath;
+}
+
+function renderOther() {
+  const fonts = state.deps.fonts || [];
+  const scripts = state.deps.scripts || [];
+  $("#fontCount").textContent = `${fonts.length}件`;
+  $("#scriptCount").textContent = `${scripts.length}件`;
+  $("#fontList").innerHTML = fonts.length
+    ? fonts.map((name) => `<span class="chip">${escapeHtml(name)}</span>`).join("")
+    : '<span class="badge badge-neutral">なし</span>';
+  $("#scriptList").innerHTML = scripts.length
+    ? scripts.map((name) => `<span class="chip">${escapeHtml(name)}</span>`).join("")
+    : '<span class="badge badge-neutral">なし</span>';
+}
+
+function joinPath(base, rel) {
+  if (!base) return rel;
+  return `${base.replace(/[\\/]+$/, "")}\\${rel}`;
+}
+
+function renderStructure() {
+  const dedicated = $("#dedicatedInput").value.trim();
+  if (!state?.layout?.length) {
+    $("#structureTree").innerHTML = '<div class="structure-row"><span class="path muted">プロジェクトを開くと構成を表示する。</span></div>';
+    return;
+  }
+  $("#structureTree").innerHTML = `
+    <div class="structure-row head"><span>引っ越し後の場所</span><span>元の場所</span><span>状態</span></div>
+    ${state.layout.map((entry) => `
+      <div class="structure-row">
+        <span class="path">${escapeHtml(joinPath(dedicated, entry.relpath))}</span>
+        <span class="path muted">${escapeHtml(entry.src)}</span>
+        <span class="badge ${entry.exists ? "badge-success" : "badge-danger"}">${entry.exists ? "あり" : "見つからない"}</span>
+      </div>`).join("")}`;
+}
+
+function renderScan() {
+  const scan = state.scan;
+  const status = $("#scanStatus");
+  const results = $("#scanResults");
+  $("#scanBtn").disabled = scan.running;
+  if (scan.running) {
+    const percent = scan.total ? Math.round(scan.done / scan.total * 100) : 0;
+    status.innerHTML = `<div class="progress"><div class="progress-bar" style="width:${percent}%"></div></div><p class="selection-note">チェック中… ${scan.done} / ${scan.total}件</p>`;
+  } else if (scan.error) {
+    status.innerHTML = `<p><span class="badge badge-danger">エラー</span> ${escapeHtml(scan.error)}</p>`;
+  } else if (scan.scanned) {
+    status.innerHTML = `<p class="selection-note">${scan.scanned}件のプロジェクトを調べ、${scan.results.length}件が対象フォルダを参照していた。</p>`;
+  } else {
+    status.innerHTML = "";
+  }
+  results.innerHTML = scan.results.map((result, index) => `
+    <article class="result-card" data-scan-index="${index}">
+      <div>
+        <h3>${escapeHtml(result.name)}</h3>
+        <div class="path muted">${escapeHtml(result.aupPath)}</div>
+        <ul>${result.refs.map((ref) => `<li class="path">${escapeHtml(ref)}</li>`).join("")}</ul>
+      </div>
+      <div>
+        <span class="badge badge-warning">参照 ${result.count}件</span>
+        <div style="height:10px"></div>
+        <button class="btn btn-small" data-open-scan="${index}" type="button">開く</button>
+      </div>
+    </article>`).join("");
+  $$("[data-open-scan]").forEach((button) => {
+    button.onclick = () => openScanned(Number(button.dataset.openScan));
+  });
+  $$(".result-card").forEach((card) => {
+    card.ondblclick = () => openScanned(Number(card.dataset.scanIndex));
+  });
+  if (scan.running && !scanPollTimer) {
+    scanPollTimer = setInterval(async () => {
+      try {
+        const data = await api("/api/state");
+        applyState(data.state);
+        if (!data.state.scan.running) {
+          clearInterval(scanPollTimer);
+          scanPollTimer = null;
+        }
+      } catch (_) {}
+    }, 700);
+  }
+}
+
+async function openScanned(index) {
+  const result = state.scan.results[index];
+  if (!result) return;
+  await runAction("読み込み中…", "/api/open-aup", {path: result.aupPath}, false);
+  switchTab("files");
+  toast("プロジェクトを開いた。");
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  $$(".tab").forEach((button) => button.setAttribute("aria-selected", String(button.dataset.tab === tab)));
+  $$(".view").forEach((view) => view.classList.toggle("active", view.id === `view-${tab}`));
+}
+$$(".tab").forEach((button) => button.onclick = () => switchTab(button.dataset.tab));
+
+async function openAup() {
+  selected.clear();
+  selectionAnchor = null;
+  await runAction("読み込み中…", "/api/pick-aup", {}, false).catch(() => {});
+}
+$("#openAupBtn").onclick = openAup;
+
+$("#selectAllBtn").onclick = () => {
+  selected = new Set(state.assets.map((asset) => asset.id));
+  selectionAnchor = state.assets[0]?.id ?? null;
+  renderAssets(); renderSummary(); updateSelectionNote();
+};
+$("#selectNoneBtn").onclick = () => {
+  selected.clear();
+  selectionAnchor = null;
+  renderAssets(); renderSummary(); updateSelectionNote();
+};
+$("#selectRiskyBtn").onclick = () => {
+  selected = new Set(state.assets.filter((asset) => asset.risky).map((asset) => asset.id));
+  selectionAnchor = [...selected][0] ?? null;
+  renderAssets(); renderSummary(); updateSelectionNote();
+};
+
+async function pickFolderFor(input) {
+  setBusy("フォルダを選ぶ…");
+  try {
+    const data = await api("/api/pick-folder", {
+      initial: input.value.trim(),
+      title: "フォルダを選ぶ"
+    });
+    if (data.message) {
+      input.value = data.message;
+      input.dispatchEvent(new Event("input"));
+    }
+  } catch (error) {
+    showResultModal(error.message, "エラー");
+  } finally {
+    setBusy("");
+  }
+}
+$$("[data-pick-for]").forEach((button) => {
+  button.onclick = () => pickFolderFor(document.getElementById(button.dataset.pickFor));
+});
+$("#dedicatedInput").addEventListener("input", renderStructure);
+
+$("#moveSelectedBtn").onclick = async () => {
+  const dest = $("#destInput").value.trim();
+  const copyOnly = $("#copyOnlyInput").checked;
+  if (!await confirmModal(
+    copyOnly ? "選択した素材をコピーする" : "選択した素材を移動する",
+    `${selected.size}件を ${dest} へ${copyOnly ? "コピー" : "移動"}し、参照パスを書き換える。`,
+    copyOnly ? "コピーする" : "移動する")) return;
+  await runAction("移動中…", "/api/move-selected", {
+    ids: [...selected], dest, copyOnly
+  }).catch(() => {});
+};
+
+$("#projectMoveBtn").onclick = async () => {
+  const dedicated = $("#dedicatedInput").value.trim();
+  const copyOnly = $("#copyOnlyInput").checked;
+  if (!await confirmModal(
+    "プロジェクトを引っ越しする",
+    `全素材と編集ファイルを ${dedicated} へ${copyOnly ? "コピー" : "移動"}し、参照パスを書き換える。`,
+    copyOnly ? "コピーする" : "引っ越しする")) return;
+  await runAction("引っ越し中…", "/api/project-move", {
+    dedicated, copyOnly
+  }).catch(() => {});
+};
+
+$("#scanBtn").onclick = async () => {
+  await runAction("チェックを開始中…", "/api/scan", {
+    target: $("#scanTargetInput").value.trim(),
+    search: $("#scanSearchInput").value.trim()
+  }, false).catch(() => {});
+};
+
+function showPreview(id) {
+  const asset = state.assets[id];
+  if (!asset) return;
+  const candidates = asset.candidates.length
+    ? `<dt>同名候補</dt><dd>${asset.candidates.map((path) => `<div class="path">${escapeHtml(path)}</div>`).join("")}</dd>`
+    : "";
+  openModal(`
+    <div class="modal-head">
+      <div><h2>${escapeHtml(asset.name)}</h2><p>${kindLabel(asset.kind)} / ${escapeHtml(asset.sizeLabel)} / 参照 ${asset.refs}回</p></div>
+      <button class="btn btn-ghost" data-close type="button">閉じる</button>
+    </div>
+    <div class="preview-image">
+      ${(asset.kind === "image" || asset.kind === "video") && asset.exists
+        ? `<img src="/thumb/${asset.id}?size=large&token=${encodeURIComponent(token)}" alt="" onerror="this.outerHTML='<div class=&quot;thumb-placeholder&quot;>プレビューなし</div>'">`
+        : `<div class="thumb-placeholder">${icons[asset.kind] || icons.file}<div>${asset.exists ? kindLabel(asset.kind) : "見つからない"}</div></div>`}
+    </div>
+    <dl class="detail-grid">
+      <dt>参照パス</dt><dd class="path">${escapeHtml(asset.refPath)}</dd>
+      <dt>探した場所</dt><dd class="path">${escapeHtml(asset.resolved)}</dd>
+      <dt>状態</dt><dd>${asset.exists ? '<span class="badge badge-success">あり</span>' : '<span class="badge badge-danger">見つからない</span>'} ${asset.risky ? '<span class="badge badge-warning">消えやすい場所</span>' : ""}</dd>
+      ${candidates}
+    </dl>
+    <div class="modal-actions">
+      <button class="btn" data-close type="button">閉じる</button>
+      ${asset.exists ? '<button class="btn btn-primary" id="previewOpenBtn" type="button">ファイルを開く</button>' : ""}
+    </div>`, true);
+  $$("[data-close]").forEach((button) => button.onclick = closeModal);
+  const openButton = $("#previewOpenBtn");
+  if (openButton) openButton.onclick = async () => {
+    await api("/api/open-asset", {id}).catch((error) => toast(error.message));
+  };
+}
+
+function hideContextMenu() {
+  $("#contextMenu").classList.remove("open");
+}
+document.addEventListener("click", hideContextMenu);
+function showContextMenu(x, y, id) {
+  const menu = $("#contextMenu");
+  const asset = state.assets[id];
+  const canRename = selected.size === 1 && asset?.exists;
+  menu.innerHTML = `
+    ${canRename ? '<button id="contextRename" type="button">名前を変える</button>' : ""}
+    <button id="contextMove" type="button">移動する</button>`;
+  menu.style.left = `${Math.min(x, innerWidth - 230)}px`;
+  menu.style.top = `${Math.min(y, innerHeight - 170)}px`;
+  menu.classList.add("open");
+  const rename = $("#contextRename");
+  if (rename) rename.onclick = () => { hideContextMenu(); showRename(id); };
+  $("#contextMove").onclick = async () => {
+    hideContextMenu();
+    setBusy("移動先を選ぶ…");
+    try {
+      const data = await api("/api/pick-folder", {
+        initial: $("#destInput").value.trim(),
+        title: "移動先フォルダを選ぶ"
+      });
+      setBusy("");
+      if (!data.message) return;
+      const copyOnly = $("#copyOnlyInput").checked;
+      if (!await confirmModal(
+        copyOnly ? "素材をコピーする" : "素材を移動する",
+        `${selected.size}件を ${data.message} へ${copyOnly ? "コピー" : "移動"}し、参照パスを書き換える。`,
+        copyOnly ? "コピーする" : "移動する")) return;
+      $("#destInput").value = data.message;
+      await runAction("移動中…", "/api/move-selected", {
+        ids: [...selected], dest: data.message, copyOnly
+      });
+    } catch (error) {
+      setBusy("");
+      showResultModal(error.message, "エラー");
+    }
+  };
+}
+
+function showRename(id) {
+  const asset = state.assets[id];
+  openModal(`
+    <div class="modal-head"><div><h2>名前を変える</h2><p>変更後は .aup の参照パスも書き換える。</p></div></div>
+    <div class="field">
+      <label for="renameInput">新しいファイル名</label>
+      <input type="text" id="renameInput" value="${escapeHtml(asset.name)}" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" data-close type="button">キャンセル</button>
+      <button class="btn btn-primary" id="renameOk" type="button">名前を変える</button>
+    </div>`);
+  $$("[data-close]").forEach((button) => button.onclick = closeModal);
+  const input = $("#renameInput");
+  const dot = asset.name.lastIndexOf(".");
+  input.setSelectionRange(0, dot > 0 ? dot : asset.name.length);
+  $("#renameOk").onclick = async () => {
+    const newName = input.value.trim();
+    closeModal();
+    await runAction("名前を変更中…", "/api/rename", {
+      id, newName, copyOnly: $("#copyOnlyInput").checked
+    }).catch(() => {});
+  };
+  input.onkeydown = (event) => {
+    if (event.key === "Enter") $("#renameOk").click();
+  };
+}
+
+$("#settingsBtn").onclick = () => {
+  settingsTheme = Boolean(state.config.dark);
+  openModal(`
+    <div class="modal-head">
+      <div><h2>設定</h2><p>設定は koseki.exe と同じフォルダの koseki.json に保存される。</p></div>
+      <button class="btn btn-ghost" data-close type="button">閉じる</button>
+    </div>
+    <div class="field">
+      <label for="editFolderInput">標準の編集フォルダ</label>
+      <div class="input-row">
+        <input type="text" id="editFolderInput" value="${escapeHtml(state.config.editFolder)}" autocomplete="off" spellcheck="false">
+        <button class="btn" id="pickEditFolder" type="button">参照</button>
+      </div>
+      <p class="hint">編集ファイルを開く時の初期フォルダ、他の編集ファイルを探す範囲、チェッカーの初期検索フォルダに使う。</p>
+    </div>
+    <div class="field">
+      <label for="exeditInput">exedit.ini</label>
+      <div class="input-row">
+        <input type="text" id="exeditInput" value="${escapeHtml(state.config.exeditIniPath)}" autocomplete="off" spellcheck="false">
+        <button class="btn" id="pickExedit" type="button">参照</button>
+      </div>
+      <p class="hint">一度読み込んだら、次回起動時も同じ場所の exedit.ini を読み直す。</p>
+    </div>
+    <div class="field">
+      <label>テーマ</label>
+      <div class="segmented">
+        <button id="themeLight" type="button">ライト</button>
+        <button id="themeDark" type="button">ダーク</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>このツールについて</label>
+      <p class="hint">Aviutl戸籍謄本 © SevenStarSide</p>
+      <p class="hint">本ツールは外部サーバーにデータを送信しません。ファイルの破損・消失について作者は責任を負いません。ご利用は自己責任でお願いします。</p>
+      <p class="hint">プライバシーポリシー: <a href="https://sss-sites.github.io/privacy-policy/" target="_blank" rel="noopener">https://sss-sites.github.io/privacy-policy/</a></p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="settingsCancel" type="button">キャンセル</button>
+      <button class="btn btn-primary" id="saveSettings" type="button">保存</button>
+    </div>`);
+  $$("[data-close]").forEach((button) => button.onclick = () => {
+    document.body.dataset.theme = state.config.dark ? "dark" : "light";
+    closeModal();
+  });
+  $("#settingsCancel").onclick = () => {
+    document.body.dataset.theme = state.config.dark ? "dark" : "light";
+    closeModal();
+  };
+  const updateThemeButtons = () => {
+    $("#themeLight").classList.toggle("active", !settingsTheme);
+    $("#themeDark").classList.toggle("active", settingsTheme);
+    document.body.dataset.theme = settingsTheme ? "dark" : "light";
+  };
+  updateThemeButtons();
+  $("#themeLight").onclick = () => { settingsTheme = false; updateThemeButtons(); };
+  $("#themeDark").onclick = () => { settingsTheme = true; updateThemeButtons(); };
+  $("#pickEditFolder").onclick = () => pickFolderFor($("#editFolderInput"));
+  $("#pickExedit").onclick = async () => {
+    setBusy("exedit.ini を選ぶ…");
+    try {
+      const data = await api("/api/pick-ini", {});
+      if (data.message) $("#exeditInput").value = data.message;
+    } catch (error) {
+      showResultModal(error.message, "エラー");
+    } finally {
+      setBusy("");
+    }
+  };
+  $("#saveSettings").onclick = async () => {
+    const payload = {
+      editFolder: $("#editFolderInput").value.trim(),
+      exeditIniPath: $("#exeditInput").value.trim(),
+      dark: settingsTheme
+    };
+    closeModal();
+    await runAction("設定を保存中…", "/api/save-settings", payload, false)
+      .then(() => toast("設定を保存した。"))
+      .catch(() => {});
+  };
+};
+
+async function loadState() {
+  setBusy("読み込み中…");
+  try {
+    const data = await api("/api/state");
+    applyState(data.state);
+  } catch (error) {
+    showResultModal(error.message, "エラー");
+  } finally {
+    setBusy("");
+  }
+}
+
+setInterval(() => {
+  api("/api/heartbeat", {}).catch(() => {});
+}, 5000);
+api("/api/heartbeat", {}).catch(() => {});
+addEventListener("beforeunload", () => {
+  navigator.sendBeacon(`/api/close?token=${encodeURIComponent(token)}`, "{}");
+});
+loadState();
+</script>
+</body>
+</html>
