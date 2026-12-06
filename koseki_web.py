@@ -49,9 +49,21 @@ $d.ShowNewFolderButton = $true
 if ($env:KOSEKI_PICK_INITIAL -and [IO.Directory]::Exists($env:KOSEKI_PICK_INITIAL)) {
   $d.SelectedPath = $env:KOSEKI_PICK_INITIAL
 }
-if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+
+$owner = New-Object System.Windows.Forms.Form
+$owner.TopMost = $true
+$owner.ShowInTaskbar = $false
+$owner.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
+$owner.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterScreen
+$owner.Width = 1
+$owner.Height = 1
+$owner.Opacity = 0
+$owner.Show()
+$owner.Activate()
+if ($d.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) {
   Write-Output $d.SelectedPath
 }
+$owner.Close()
 """
     else:
         filter_text = (
@@ -73,9 +85,21 @@ if ($initial -and [IO.File]::Exists($initial)) {
 } elseif ($initial -and [IO.Directory]::Exists($initial)) {
   $d.InitialDirectory = $initial
 }
-if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+
+$owner = New-Object System.Windows.Forms.Form
+$owner.TopMost = $true
+$owner.ShowInTaskbar = $false
+$owner.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
+$owner.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterScreen
+$owner.Width = 1
+$owner.Height = 1
+$owner.Opacity = 0
+$owner.Show()
+$owner.Activate()
+if ($d.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) {
   Write-Output $d.FileName
 }
+$owner.Close()
 """
     result = subprocess.run(
         ["powershell.exe", "-NoProfile", "-STA", "-Command", script],

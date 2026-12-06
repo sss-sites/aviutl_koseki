@@ -1532,6 +1532,29 @@ def parse_koseki_metadata(data: bytes):
             "last_save": num("koseki_last_update"),
             "sessions": num("koseki_sessions"),
         }
+    # 初代 AviUtl はフィルタの拡張データをプロジェクト本体データ側に
+    # 無圧縮で保存するため、まず生データから記録を探す
+    idx = 0
+    while True:
+        idx = data.find(b"KOSEKI1\x00", idx)
+        if idx < 0 or idx + 48 > len(data):
+            break
+        version = int.from_bytes(data[idx + 8:idx + 12], "little")
+        sessions = int.from_bytes(data[idx + 40:idx + 44], "little")
+        if version == 1 and sessions < 1000000:
+            return {
+                "version": version,
+                "preexisting": bool(
+                    int.from_bytes(data[idx + 12:idx + 16], "little")),
+                "edit_seconds": int.from_bytes(
+                    data[idx + 16:idx + 24], "little"),
+                "first_recorded": int.from_bytes(
+                    data[idx + 24:idx + 32], "little"),
+                "last_save": int.from_bytes(
+                    data[idx + 32:idx + 40], "little"),
+                "sessions": sessions,
+            }
+        idx += 1
     for section in parse_filter_sections(data):
         if section.name == KOSEKI_SECTION_NAME:
             payload = section.data
